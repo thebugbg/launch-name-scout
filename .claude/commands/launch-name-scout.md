@@ -15,7 +15,11 @@ $ARGUMENTS
 
 ## Workflow
 
-1. Extract context from the request: product category, audience, market, tone, language, geography, competitors, must-have words, forbidden words, and launch horizon. If the request is thin, make explicit assumptions.
+1. Extract context from the request: product category, audience, market, tone, language, geography, competitors, must-have words, forbidden words, and launch horizon. If the request mentions "this project", "current app", "this repo", or gives sparse context, inspect the current project first:
+   - `README*`, `CLAUDE.md`, `package.json`, `pyproject.toml`, `Cargo.toml`, `composer.json`, `Gemfile`, `go.mod`, or similar manifest files
+   - `docs/`, `app/`, `src/`, `pages/`, `components/`, `routes/`, and obvious product/spec files
+   - existing product names, domain mentions, competitors, user-facing copy, and feature descriptions
+   Do not read secrets. If context is still thin, make explicit assumptions.
 2. Brainstorm 20-40 names across varied routes:
    - descriptive
    - coined or abstract

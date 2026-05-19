@@ -30,6 +30,12 @@ Then open Claude Code and run:
 /launch-name-scout idea for an AI platform that helps freelancers pick project prices
 ```
 
+To use the current project as context, run it from Claude Code inside that project:
+
+```text
+/launch-name-scout use this project/repo as context and suggest launch names, available domains, and first launch cost risks
+```
+
 ## Manual Claude Code Install
 
 For one project:

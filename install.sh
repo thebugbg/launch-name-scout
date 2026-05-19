@@ -395,7 +395,11 @@ User request:
 
 ## Workflow
 
-1. Extract context from the request: product category, audience, market, tone, language, geography, competitors, must-have words, forbidden words, and launch horizon. If the request is thin, make explicit assumptions.
+1. Extract context from the request: product category, audience, market, tone, language, geography, competitors, must-have words, forbidden words, and launch horizon. If the request mentions "this project", "current app", "this repo", or gives sparse context, inspect the current project first:
+   - \`README*\`, \`CLAUDE.md\`, \`package.json\`, \`pyproject.toml\`, \`Cargo.toml\`, \`composer.json\`, \`Gemfile\`, \`go.mod\`, or similar manifest files
+   - \`docs/\`, \`app/\`, \`src/\`, \`pages/\`, \`components/\`, \`routes/\`, and obvious product/spec files
+   - existing product names, domain mentions, competitors, user-facing copy, and feature descriptions
+   Do not read secrets. If context is still thin, make explicit assumptions.
 2. Brainstorm 20-40 names across varied routes: descriptive, coined, abstract, compound, metaphorical, short functional, and local-language when relevant.
 3. Filter before domain checks. Prefer names that are easy to say, spell, remember, and search. Remove options with obvious trademark, pronunciation, spelling, or negative-meaning risk.
 4. Shortlist 8-15 names and generate domain candidates. Default TLDs: .com, .io, .app, .dev, .ai, .co, .net, plus local TLDs when relevant.
