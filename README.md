@@ -5,6 +5,8 @@ Claude Code slash command for turning a rough product idea into launch-name opti
 It helps with:
 
 - brainstorming brandable product, app, SaaS, platform, or company names
+- generating 50 candidate names, showing the filtering process, and ending with 10 checked finalists
+- scoring names from technical, marketing, logistics, legal-risk, domain, and launch-readiness perspectives
 - generating domain candidates across useful TLDs
 - checking likely domain availability through RDAP
 - comparing domain and hosting cost signals
@@ -34,6 +36,12 @@ To use the current project as context, run it from Claude Code inside that proje
 
 ```text
 /launch-name-scout use this project/repo as context and suggest launch names, available domains, and first launch cost risks
+```
+
+For the full structured evaluation pipeline:
+
+```text
+/launch-name-scout use this project as context, generate 50 names, show the filtering/scoring process, check domains, and return the final 10 names
 ```
 
 ## Manual Claude Code Install
@@ -91,6 +99,12 @@ Then restart/open Codex and ask from inside any project:
 
 ```text
 $launch-name-scout use this current project as context and propose names, domains, and launch cost risks
+```
+
+For the full 50-to-10 scoring pipeline:
+
+```text
+$launch-name-scout use this current project as context, generate 50 names, score them from technical/marketing/logistics/legal perspectives, show the filtering process, check domains, and return 10 finalists
 ```
 
 You can also invoke it naturally:

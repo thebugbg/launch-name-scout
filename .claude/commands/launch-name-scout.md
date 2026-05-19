@@ -1,11 +1,11 @@
 ---
-description: Brainstorm launch names, check domains, and estimate naming/hosting costs
-allowed-tools: Bash(python3 .claude/scripts/domain_scout.py:*), WebSearch, WebFetch
+description: Generate, score, validate, and check launch names, domains, and costs
+allowed-tools: Read, Glob, Grep, LS, Bash(python3 .claude/scripts/domain_scout.py:*), WebSearch, WebFetch
 ---
 
 # Launch Name Scout
 
-Use this command to turn a rough product, app, SaaS, platform, or company idea into a practical launch-name shortlist.
+Use this command to turn a rough product, app, SaaS, platform, company idea, or current codebase into a scored launch-name shortlist.
 
 User request:
 
@@ -20,16 +20,17 @@ $ARGUMENTS
    - `docs/`, `app/`, `src/`, `pages/`, `components/`, `routes/`, and obvious product/spec files
    - existing product names, domain mentions, competitors, user-facing copy, and feature descriptions
    Do not read secrets. If context is still thin, make explicit assumptions.
-2. Brainstorm 20-40 names across varied routes:
+2. Generate 50 names across varied routes:
    - descriptive
    - coined or abstract
    - compound
    - metaphorical
    - short functional
    - local-language or market-specific, when relevant
-3. Filter before domain checks. Prefer names that are easy to say, spell, remember, and search. Remove options with obvious trademark, pronunciation, spelling, or negative-meaning risk.
-4. Shortlist 8-15 names and generate domain candidates. Default TLDs: `.com`, `.io`, `.app`, `.dev`, `.ai`, `.co`, `.net`, plus local TLDs when relevant.
-5. If `.claude/scripts/domain_scout.py` exists, run it from the project root for an RDAP availability pass:
+3. Show the filtering sequence from 50 names to a smaller working set. Summarize removals by reason: weak positioning, generic wording, spelling friction, pronunciation risk, likely collision, poor domain shape, narrow future fit, or logistics risk.
+4. Score the stronger candidates on a 100-point scale from technical, marketing, domain/logistics, legal-risk, and strategic perspectives. When available, read `.claude/docs/naming-evaluation.md` for the rubric.
+5. Shortlist 15-20 names and generate domain candidates. Default TLDs: `.com`, `.io`, `.app`, `.dev`, `.ai`, `.co`, `.net`, plus local TLDs when relevant.
+6. If `.claude/scripts/domain_scout.py` exists, run it from the project root for an RDAP availability pass:
 
 ```bash
 python3 .claude/scripts/domain_scout.py --names "Name One" "Name Two" --tlds com,io,app,dev,ai,co --table
@@ -37,12 +38,12 @@ python3 .claude/scripts/domain_scout.py --names "Name One" "Name Two" --tlds com
 
 Use `--candidates-only` when network access is unavailable.
 
-6. Treat RDAP results conservatively:
+7. Treat RDAP results conservatively:
    - `registered`: usually unavailable without aftermarket purchase
    - `likely_available`: RDAP returned not found; verify at a registrar before purchase
    - `unknown`: network, registry, rate limit, or RDAP behavior prevented a reliable result
-7. For price checks, use current web research. Domain and hosting prices change often, and first-year promos can hide renewal costs. Compare first-year registration, renewal, premium flags, privacy/WHOIS, VAT/tax, transfer costs, hosting monthly cost, storage, bandwidth, build minutes, SSL/CDN, backups, logs, and support.
-8. Check launch-readiness signals when relevant:
+8. For price checks, use current web research. Domain and hosting prices change often, and first-year promos can hide renewal costs. Compare first-year registration, renewal, premium flags, privacy/WHOIS, VAT/tax, transfer costs, hosting monthly cost, storage, bandwidth, build minutes, SSL/CDN, backups, logs, and support.
+9. Check launch-readiness signals when relevant:
    - exact and near-match web results
    - trademark databases for target jurisdictions
    - social handles
@@ -55,10 +56,12 @@ Use `--candidates-only` when network access is unavailable.
 
 Return:
 
-- naming strategy summary
-- grouped name ideas
-- ranked shortlist table: name, primary domain, availability signal, price signal, pros, risks
+- process log: context inspected, assumptions, 50-name generation routes, first filter, scoring pass, domain check pass
+- grouped name ideas and filter summary
+- top scoring set before domain checks
+- final checked shortlist table with 10 names: rank, name, score, primary domain, availability signal, price signal, technical fit, marketing fit, logistics/legal risk, recommendation
 - fallback domains and TLDs
+- late rejected names and why they lost
 - checks performed and sources used
 - checks still needed
 - recommendation: best practical pick, safest pick, boldest pick

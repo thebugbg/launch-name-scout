@@ -1,13 +1,13 @@
 ---
 name: launch-name-scout
-description: Brainstorm product, company, app, SaaS, project, or platform names from a concept; shortlist brandable names; check candidate domain availability; research live domain and hosting prices; compare registrar, social handle, trademark, package-name, and launch-readiness risks. Use when Codex is asked to name a new idea, find an available domain, estimate naming/hosting costs, or prepare early launch identity options.
+description: Brainstorm and validate product, company, app, SaaS, project, or platform names from a concept or current codebase; generate 50 candidates; score names from technical, marketing, domain, trademark, logistics, and launch-readiness perspectives; shortlist 10 checked names; verify candidate domain availability; research live domain and hosting prices. Use when Codex is asked to name a new idea, name the current project, find an available domain, estimate naming/hosting costs, or prepare early launch identity options.
 ---
 
 # Launch Name Scout
 
 ## Overview
 
-Use this skill to turn a rough product idea into a practical launch-name shortlist with domain, cost, and risk signals. Treat naming as both creative and operational: a good answer should include memorable names, domain candidates, current availability checks, price caveats, and next actions.
+Use this skill to turn a rough product idea or current codebase into a practical launch-name shortlist with domain, cost, score, and risk signals. Treat naming as both creative and operational: a good answer should show the process, generate broad options, score them consistently, check the best candidates, and end with 10 usable names.
 
 ## Workflow
 
@@ -17,25 +17,26 @@ Use this skill to turn a rough product idea into a practical launch-name shortli
    - look for existing product names, user-facing copy, domain mentions, target users, competitors, and feature descriptions
    - do not read secrets or private credential files
    If context remains sparse, make reasonable assumptions and label them.
-2. Generate 20-40 name ideas across distinct naming routes:
+2. Generate 50 name ideas unless the user asks for a different count. Use distinct naming routes:
    - descriptive
    - coined or abstract
    - compound
    - metaphorical
    - short functional
    - local or language-specific, when relevant
-3. Filter aggressively before domain checks. Prefer names that are easy to say, spell, remember, and search. Avoid names with obvious trademark collisions, awkward pronunciation, unclear meaning, or negative connotations in the target market.
-4. Build domain candidates from the strongest 8-15 names. Include the primary TLDs for the market and category; default to `.com`, `.io`, `.app`, `.dev`, `.ai`, `.co`, `.net`, and local TLDs when relevant.
-5. Use `scripts/domain_scout.py` for a first RDAP availability pass when network access is available. RDAP `not found` means likely available, not guaranteed purchasable; premium, reserved, registry-blocked, and recently changed domains require registrar confirmation.
-6. Research current prices from live registrar or hosting pages when the user asks for cost estimates. Do not rely on stale memorized pricing. Compare first-year price, renewal price, transfer price, WHOIS/privacy cost, VAT/tax, premium pricing, and promo lock-in.
-7. Check launch-readiness signals:
+3. Show the filtering sequence. Summarize how the list moved from 50 candidates to a smaller working set, including removal reasons such as pronunciation risk, weak positioning, obvious collision, spelling friction, domain weakness, narrow future fit, or logistics risk.
+4. Score the stronger candidates using `references/naming-evaluation.md`. Score from technical, marketing, domain/logistics, legal-risk, and strategic perspectives. Use a 100-point score and show the top scoring names before domain checks.
+5. Build domain candidates from the strongest 15-20 names. Include the primary TLDs for the market and category; default to `.com`, `.io`, `.app`, `.dev`, `.ai`, `.co`, `.net`, and local TLDs when relevant.
+6. Use `scripts/domain_scout.py` for a first RDAP availability pass when network access is available. RDAP `not found` means likely available, not guaranteed purchasable; premium, reserved, registry-blocked, and recently changed domains require registrar confirmation.
+7. Research current prices from live registrar or hosting pages when the user asks for cost estimates. Do not rely on stale memorized pricing. Compare first-year price, renewal price, transfer price, WHOIS/privacy cost, VAT/tax, premium pricing, and promo lock-in.
+8. Check launch-readiness signals:
    - exact-match and near-match web search results
    - trademark databases for target jurisdictions
    - social handles on the user's priority platforms
    - app store and package manager names, when relevant
    - email deliverability and typo risk
    - pronunciation, spelling, and international meaning
-8. Return a ranked shortlist with evidence. Make recommendations decisive, but mark uncertainty.
+9. Return a final list of 10 checked names with evidence. Make recommendations decisive, but mark uncertainty.
 
 ## Domain Checks
 
@@ -73,6 +74,12 @@ When comparing options, capture:
 
 For detailed launch-cost categories, read `references/launch-costs.md`.
 
+## Scoring
+
+For structured naming work, read `references/naming-evaluation.md`. Use it whenever the user asks for a "process", "validation", "точкова система", "оценка", "50 имена", or final checked shortlist.
+
+Keep the score useful, not falsely precise. If a signal is unverified, mark it as unverified and avoid awarding full points for it.
+
 ## Output Shape
 
 For brainstorming only, return:
@@ -81,10 +88,12 @@ For brainstorming only, return:
 - grouped name ideas
 - top 5-10 shortlist with rationale
 
-For domain and launch checks, return:
+For structured validation, return:
 
-- ranked shortlist table: name, primary domain, availability signal, estimated price, pros, risks
-- runner-up domains and fallback TLDs
+- process log: context inspected, assumptions, 50-name generation routes, first filter, scoring pass, domain check pass
+- score summary: top 15-20 before checks with score and main reason
+- final checked shortlist table: 10 names, score, primary domain, availability signal, estimated price when checked, technical fit, marketing fit, logistics/legal risk, recommendation
+- runner-up domains, fallback TLDs, and near-misses
 - checks performed and sources used
 - checks still needed
 - recommendation: best practical pick, safest pick, boldest pick

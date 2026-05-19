@@ -342,6 +342,34 @@ Prefer the option that balances memorability, trust, renewal cost, and risk. A c
 MD
 }
 
+write_naming_evaluation() {
+  local target="$1"
+  cat > "$target" <<'MD'
+# Naming Evaluation
+
+Use this reference for structured naming work: 50 generated candidates, visible filtering, point-based validation, and a final checked shortlist of 10 names.
+
+## Process
+
+1. Context snapshot: summarize product, audience, market, geography, tone, constraints, competitors, and launch horizon.
+2. Generate 50 names across descriptive, coined, compound, metaphorical, short functional, local-language, and future-category routes.
+3. First filter: remove weak names and summarize counts/reasons.
+4. Score 15-25 names on a 100-point scale.
+5. Check at least the final 10 names when tools/network allow.
+6. Return best practical pick, safest pick, boldest pick, and late rejects.
+
+## 100-Point Rubric
+
+- Marketing and brand fit: 30
+- Technical and product fit: 20
+- Domain and logistics fit: 20
+- Legal and collision risk: 20
+- Strategic fit: 10
+
+Keep unverified signals conservative. Penalize obvious trademark collisions, unusable domain paths, spelling friction, misleading category signals, poor international meaning, and premium-only domains.
+MD
+}
+
 write_mcp_next_step() {
   local target="$1"
   cat > "$target" <<'MD'
@@ -375,17 +403,18 @@ write_command() {
   local target="$1"
   local script_cmd="$2"
   local docs_hint="$3"
-  local allowed_bash="$4"
+  local eval_hint="$4"
+  local allowed_bash="$5"
 
   cat > "$target" <<MD
 ---
-description: Brainstorm launch names, check domains, and estimate naming/hosting costs
-allowed-tools: Bash(${allowed_bash}:*), WebSearch, WebFetch
+description: Generate, score, validate, and check launch names, domains, and costs
+allowed-tools: Read, Glob, Grep, LS, Bash(${allowed_bash}:*), WebSearch, WebFetch
 ---
 
 # Launch Name Scout
 
-Use this command to turn a rough product, app, SaaS, platform, or company idea into a practical launch-name shortlist.
+Use this command to turn a rough product, app, SaaS, platform, company idea, or current codebase into a scored launch-name shortlist.
 
 User request:
 
@@ -400,10 +429,11 @@ User request:
    - \`docs/\`, \`app/\`, \`src/\`, \`pages/\`, \`components/\`, \`routes/\`, and obvious product/spec files
    - existing product names, domain mentions, competitors, user-facing copy, and feature descriptions
    Do not read secrets. If context is still thin, make explicit assumptions.
-2. Brainstorm 20-40 names across varied routes: descriptive, coined, abstract, compound, metaphorical, short functional, and local-language when relevant.
-3. Filter before domain checks. Prefer names that are easy to say, spell, remember, and search. Remove options with obvious trademark, pronunciation, spelling, or negative-meaning risk.
-4. Shortlist 8-15 names and generate domain candidates. Default TLDs: .com, .io, .app, .dev, .ai, .co, .net, plus local TLDs when relevant.
-5. If the helper script exists, run it for an RDAP availability pass:
+2. Generate 50 names across varied routes: descriptive, coined, abstract, compound, metaphorical, short functional, local-language, and future-category when relevant.
+3. Show the filtering sequence from 50 names to a smaller working set. Summarize removals by reason: weak positioning, generic wording, spelling friction, pronunciation risk, likely collision, poor domain shape, narrow future fit, or logistics risk.
+4. Score the stronger candidates on a 100-point scale from technical, marketing, domain/logistics, legal-risk, and strategic perspectives. When available, read the naming-evaluation reference at \`${eval_hint}\`.
+5. Shortlist 15-20 names and generate domain candidates. Default TLDs: .com, .io, .app, .dev, .ai, .co, .net, plus local TLDs when relevant.
+6. If the helper script exists, run it for an RDAP availability pass:
 
 \`\`\`bash
 python3 ${script_cmd} --names "Name One" "Name Two" --tlds com,io,app,dev,ai,co --table
@@ -411,22 +441,24 @@ python3 ${script_cmd} --names "Name One" "Name Two" --tlds com,io,app,dev,ai,co 
 
 Use \`--candidates-only\` when network access is unavailable.
 
-6. Treat RDAP results conservatively:
+7. Treat RDAP results conservatively:
    - \`registered\`: usually unavailable without aftermarket purchase
    - \`likely_available\`: RDAP returned not found; verify at a registrar before purchase
    - \`unknown\`: network, registry, rate limit, or RDAP behavior prevented a reliable result
-7. For price checks, use current web research. Domain and hosting prices change often, and first-year promos can hide renewal costs. Compare first-year registration, renewal, premium flags, privacy/WHOIS, VAT/tax, transfer costs, hosting monthly cost, storage, bandwidth, build minutes, SSL/CDN, backups, logs, and support.
-8. When useful, read the launch-cost reference at \`${docs_hint}\`.
-9. Check launch-readiness signals when relevant: exact and near-match web results, trademark databases, social handles, app store names, package manager names, email deliverability, typo risk, international meaning, and pronunciation.
+8. For price checks, use current web research. Domain and hosting prices change often, and first-year promos can hide renewal costs. Compare first-year registration, renewal, premium flags, privacy/WHOIS, VAT/tax, transfer costs, hosting monthly cost, storage, bandwidth, build minutes, SSL/CDN, backups, logs, and support.
+9. When useful, read the launch-cost reference at \`${docs_hint}\`.
+10. Check launch-readiness signals when relevant: exact and near-match web results, trademark databases, social handles, app store names, package manager names, email deliverability, typo risk, international meaning, and pronunciation.
 
 ## Output
 
 Return:
 
-- naming strategy summary
-- grouped name ideas
-- ranked shortlist table: name, primary domain, availability signal, price signal, pros, risks
+- process log: context inspected, assumptions, 50-name generation routes, first filter, scoring pass, domain check pass
+- grouped name ideas and filter summary
+- top scoring set before domain checks
+- final checked shortlist table with 10 names: rank, name, score, primary domain, availability signal, price signal, technical fit, marketing fit, logistics/legal risk, recommendation
 - fallback domains and TLDs
+- late rejected names and why they lost
 - checks performed and sources used
 - checks still needed
 - recommendation: best practical pick, safest pick, boldest pick
@@ -439,36 +471,41 @@ install_to_base() {
   local base="$1"
   local scope="$2"
 
-  local commands_dir scripts_dir docs_dir command_file script_file costs_file mcp_file script_cmd docs_hint allowed_bash
+  local commands_dir scripts_dir docs_dir command_file script_file costs_file eval_file mcp_file script_cmd docs_hint eval_hint allowed_bash
   commands_dir="${base}/commands"
   scripts_dir="${base}/scripts"
   docs_dir="${base}/docs"
   command_file="${commands_dir}/${COMMAND_NAME}.md"
   script_file="${scripts_dir}/domain_scout.py"
   costs_file="${docs_dir}/launch-costs.md"
+  eval_file="${docs_dir}/naming-evaluation.md"
   mcp_file="${docs_dir}/mcp-next-step.md"
 
   mkdir -p "$commands_dir" "$scripts_dir" "$docs_dir"
   backup_if_exists "$command_file"
   backup_if_exists "$script_file"
   backup_if_exists "$costs_file"
+  backup_if_exists "$eval_file"
   backup_if_exists "$mcp_file"
 
   write_domain_scout "$script_file"
   write_launch_costs "$costs_file"
+  write_naming_evaluation "$eval_file"
   write_mcp_next_step "$mcp_file"
 
   if [ "$scope" = "global" ]; then
     script_cmd="$script_file"
     docs_hint="$costs_file"
+    eval_hint="$eval_file"
     allowed_bash="python3 ${script_file}"
   else
     script_cmd=".claude/scripts/domain_scout.py"
     docs_hint=".claude/docs/launch-costs.md"
+    eval_hint=".claude/docs/naming-evaluation.md"
     allowed_bash="python3 .claude/scripts/domain_scout.py"
   fi
 
-  write_command "$command_file" "$script_cmd" "$docs_hint" "$allowed_bash"
+  write_command "$command_file" "$script_cmd" "$docs_hint" "$eval_hint" "$allowed_bash"
 
   say ""
   say "Installed Launch Name Scout ${VERSION}"
