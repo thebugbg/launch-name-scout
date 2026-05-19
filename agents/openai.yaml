@@ -1,7 +1,7 @@
 interface:
   display_name: "Launch Name Scout"
-  short_description: "Score names, domains, and launch risks"
-  default_prompt: "Use $launch-name-scout to generate 50 launch names, score them, check domains, and return 10 finalists."
+  short_description: "Score names, search, domains, risks"
+  default_prompt: "Use $launch-name-scout to generate 50 launch names, score each category from 0-100, check live domains when possible, and return 10 finalists."
 
 policy:
   allow_implicit_invocation: true

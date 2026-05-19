@@ -6,9 +6,10 @@ It helps with:
 
 - brainstorming brandable product, app, SaaS, platform, or company names
 - generating 50 candidate names, showing the filtering process, and ending with 10 checked finalists
-- scoring names from technical, marketing, logistics, legal-risk, domain, and launch-readiness perspectives
+- scoring names with category-level 0-100 scores, total points, average score, adjusted average, and confidence
+- forecasting user appeal and Google/search/SEO ownership potential
 - generating domain candidates across useful TLDs
-- checking likely domain availability through RDAP
+- checking likely domain availability through live registrar APIs when configured, with RDAP fallback
 - comparing domain and hosting cost signals
 - spotting launch-readiness risks such as trademarks, social handles, app/package names, typos, and international meaning
 
@@ -105,6 +106,19 @@ For the full 50-to-10 scoring pipeline:
 
 ```text
 $launch-name-scout use this current project as context, generate 50 names, score them from technical/marketing/logistics/legal perspectives, show the filtering process, check domains, and return 10 finalists
+```
+
+For live Cloudflare Registrar API checks, export credentials before starting Codex:
+
+```bash
+export CLOUDFLARE_ACCOUNT_ID="..."
+export CLOUDFLARE_API_TOKEN="..."
+```
+
+Then the domain helper can use:
+
+```bash
+python3 scripts/domain_scout.py --provider cloudflare --names "Name One" --tlds com,io,app --table
 ```
 
 You can also invoke it naturally:

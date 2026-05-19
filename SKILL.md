@@ -1,6 +1,6 @@
 ---
 name: launch-name-scout
-description: Brainstorm and validate product, company, app, SaaS, project, or platform names from a concept or current codebase; generate 50 candidates; score names from technical, marketing, domain, trademark, logistics, and launch-readiness perspectives; shortlist 10 checked names; verify candidate domain availability; research live domain and hosting prices. Use when Codex is asked to name a new idea, name the current project, find an available domain, estimate naming/hosting costs, or prepare early launch identity options.
+description: Brainstorm and validate product, company, app, SaaS, project, or platform names from a concept or current codebase; generate 50 candidates; score names with category-level 0-100 scores, total points, average score, confidence, Google/search forecast, user appeal, technical fit, domain/logistics, legal risk, and strategy; shortlist 10 checked names; verify candidate domains through live registrar APIs such as Cloudflare when credentials exist, with RDAP fallback. Use when Codex is asked to name a new idea, name the current project, find an available domain, estimate naming/hosting costs, or prepare early launch identity options.
 ---
 
 # Launch Name Scout
@@ -25,9 +25,9 @@ Use this skill to turn a rough product idea or current codebase into a practical
    - short functional
    - local or language-specific, when relevant
 3. Show the filtering sequence. Summarize how the list moved from 50 candidates to a smaller working set, including removal reasons such as pronunciation risk, weak positioning, obvious collision, spelling friction, domain weakness, narrow future fit, or logistics risk.
-4. Score the stronger candidates using `references/naming-evaluation.md`. Score from technical, marketing, domain/logistics, legal-risk, and strategic perspectives. Use a 100-point score and show the top scoring names before domain checks.
+4. Score the stronger candidates using `references/naming-evaluation.md`. Each category gets its own 0-100 score. Compute both `total_points` and `average_score`; rank primarily by average, then apply any explicit penalties as `adjusted_average_score`.
 5. Build domain candidates from the strongest 15-20 names. Include the primary TLDs for the market and category; default to `.com`, `.io`, `.app`, `.dev`, `.ai`, `.co`, `.net`, and local TLDs when relevant.
-6. Use `scripts/domain_scout.py` for a first RDAP availability pass when network access is available. RDAP `not found` means likely available, not guaranteed purchasable; premium, reserved, registry-blocked, and recently changed domains require registrar confirmation.
+6. Use `scripts/domain_scout.py` for domain checks. Prefer `--provider cloudflare` when Cloudflare Registrar API credentials are available because it can return live registrability and pricing for supported TLDs. Use `--provider rdap` as a neutral fallback. Read `references/domain-apis.md` when API-backed checking matters.
 7. Research current prices from live registrar or hosting pages when the user asks for cost estimates. Do not rely on stale memorized pricing. Compare first-year price, renewal price, transfer price, WHOIS/privacy cost, VAT/tax, premium pricing, and promo lock-in.
 8. Check launch-readiness signals:
    - exact-match and near-match web search results
@@ -76,9 +76,9 @@ For detailed launch-cost categories, read `references/launch-costs.md`.
 
 ## Scoring
 
-For structured naming work, read `references/naming-evaluation.md`. Use it whenever the user asks for a "process", "validation", "точкова система", "оценка", "50 имена", or final checked shortlist.
+For structured naming work, read `references/naming-evaluation.md`. Use it whenever the user asks for a "process", "validation", "точкова система", "оценка", "50 имена", "Google търсения", "коe ще спечели", or final checked shortlist.
 
-Keep the score useful, not falsely precise. If a signal is unverified, mark it as unverified and avoid awarding full points for it.
+Keep the score useful, not falsely precise. If a signal is unverified, mark it as unverified, lower confidence, and avoid awarding full points for it.
 
 ## Output Shape
 
@@ -92,7 +92,8 @@ For structured validation, return:
 
 - process log: context inspected, assumptions, 50-name generation routes, first filter, scoring pass, domain check pass
 - score summary: top 15-20 before checks with score and main reason
-- final checked shortlist table: 10 names, score, primary domain, availability signal, estimated price when checked, technical fit, marketing fit, logistics/legal risk, recommendation
+- scoring table: category scores, total points, average score, adjusted average when penalties apply, and confidence
+- final checked shortlist table: 10 names, average score, total points, primary domain, availability signal, estimated price when checked, Google/search forecast, user-facing angle, logistics/legal risk, recommendation
 - runner-up domains, fallback TLDs, and near-misses
 - checks performed and sources used
 - checks still needed

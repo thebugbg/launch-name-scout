@@ -3,6 +3,7 @@ set -euo pipefail
 
 VERSION="0.1.0"
 COMMAND_NAME="launch-name-scout"
+INSTALLER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 say() {
   printf '%s\n' "$*"
@@ -19,6 +20,11 @@ backup_if_exists() {
 
 write_domain_scout() {
   local target="$1"
+  if [ -f "${INSTALLER_DIR}/scripts/domain_scout.py" ]; then
+    cp "${INSTALLER_DIR}/scripts/domain_scout.py" "$target"
+    chmod +x "$target"
+    return
+  fi
   cat > "$target" <<'PY'
 #!/usr/bin/env python3
 """Check candidate product-name domains through RDAP.
@@ -309,6 +315,10 @@ PY
 
 write_launch_costs() {
   local target="$1"
+  if [ -f "${INSTALLER_DIR}/references/launch-costs.md" ]; then
+    cp "${INSTALLER_DIR}/references/launch-costs.md" "$target"
+    return
+  fi
   cat > "$target" <<'MD'
 # Launch Cost Research
 
@@ -344,6 +354,10 @@ MD
 
 write_naming_evaluation() {
   local target="$1"
+  if [ -f "${INSTALLER_DIR}/references/naming-evaluation.md" ]; then
+    cp "${INSTALLER_DIR}/references/naming-evaluation.md" "$target"
+    return
+  fi
   cat > "$target" <<'MD'
 # Naming Evaluation
 
@@ -367,6 +381,34 @@ Use this reference for structured naming work: 50 generated candidates, visible 
 - Strategic fit: 10
 
 Keep unverified signals conservative. Penalize obvious trademark collisions, unusable domain paths, spelling friction, misleading category signals, poor international meaning, and premium-only domains.
+MD
+}
+
+write_domain_apis() {
+  local target="$1"
+  if [ -f "${INSTALLER_DIR}/references/domain-apis.md" ]; then
+    cp "${INSTALLER_DIR}/references/domain-apis.md" "$target"
+    return
+  fi
+  cat > "$target" <<'MD'
+# Domain Availability APIs
+
+Prefer live registrar API checks for finalist domains. Use RDAP only when API credentials are unavailable.
+
+For Cloudflare Registrar API, set:
+
+```bash
+export CLOUDFLARE_ACCOUNT_ID="..."
+export CLOUDFLARE_API_TOKEN="..."
+```
+
+Then run:
+
+```bash
+python3 .claude/scripts/domain_scout.py --provider cloudflare --names "Name One" --tlds com,io,app --table
+```
+
+Never present a domain as secured until it is registered.
 MD
 }
 
@@ -404,7 +446,8 @@ write_command() {
   local script_cmd="$2"
   local docs_hint="$3"
   local eval_hint="$4"
-  local allowed_bash="$5"
+  local api_hint="$5"
+  local allowed_bash="$6"
 
   cat > "$target" <<MD
 ---
@@ -430,16 +473,16 @@ User request:
    - existing product names, domain mentions, competitors, user-facing copy, and feature descriptions
    Do not read secrets. If context is still thin, make explicit assumptions.
 2. Generate 50 names across varied routes: descriptive, coined, abstract, compound, metaphorical, short functional, local-language, and future-category when relevant.
-3. Show the filtering sequence from 50 names to a smaller working set. Summarize removals by reason: weak positioning, generic wording, spelling friction, pronunciation risk, likely collision, poor domain shape, narrow future fit, or logistics risk.
-4. Score the stronger candidates on a 100-point scale from technical, marketing, domain/logistics, legal-risk, and strategic perspectives. When available, read the naming-evaluation reference at \`${eval_hint}\`.
+3. Show the filtering sequence from 50 names to a smaller working set. Summarize removals by reason: weak positioning, weak user promise, generic wording, spelling friction, pronunciation risk, likely collision, poor domain shape, narrow future fit, or logistics risk.
+4. Score the stronger candidates with category-level 0-100 scores. Include marketing, user appeal, Google/search forecast, technical/product fit, domain/logistics, legal/collision risk, and strategic fit. Compute \`total_points\`, \`average_score\`, \`adjusted_average_score\` when penalties apply, and \`confidence\`. When available, read the naming-evaluation reference at \`${eval_hint}\`.
 5. Shortlist 15-20 names and generate domain candidates. Default TLDs: .com, .io, .app, .dev, .ai, .co, .net, plus local TLDs when relevant.
-6. If the helper script exists, run it for an RDAP availability pass:
+6. If the helper script exists, run it for a live domain availability pass:
 
 \`\`\`bash
-python3 ${script_cmd} --names "Name One" "Name Two" --tlds com,io,app,dev,ai,co --table
+python3 ${script_cmd} --provider auto --names "Name One" "Name Two" --tlds com,io,app,dev,ai,co --table
 \`\`\`
 
-Use \`--candidates-only\` when network access is unavailable.
+Use \`--provider cloudflare\` when \`CLOUDFLARE_ACCOUNT_ID\` and \`CLOUDFLARE_API_TOKEN\` are configured for live Cloudflare Registrar checks with pricing. Use \`--provider rdap\` as fallback and \`--candidates-only\` when network access is unavailable. Read the domain API reference at \`${api_hint}\` when API-backed checking matters.
 
 7. Treat RDAP results conservatively:
    - \`registered\`: usually unavailable without aftermarket purchase
@@ -455,8 +498,9 @@ Return:
 
 - process log: context inspected, assumptions, 50-name generation routes, first filter, scoring pass, domain check pass
 - grouped name ideas and filter summary
+- scoring table with category scores, total points, average score, adjusted average, and confidence
 - top scoring set before domain checks
-- final checked shortlist table with 10 names: rank, name, score, primary domain, availability signal, price signal, technical fit, marketing fit, logistics/legal risk, recommendation
+- final checked shortlist table with 10 names: rank, name, average score, total points, primary domain, availability signal, price signal, Google/search forecast, user-facing angle, logistics/legal risk, recommendation
 - fallback domains and TLDs
 - late rejected names and why they lost
 - checks performed and sources used
@@ -471,7 +515,7 @@ install_to_base() {
   local base="$1"
   local scope="$2"
 
-  local commands_dir scripts_dir docs_dir command_file script_file costs_file eval_file mcp_file script_cmd docs_hint eval_hint allowed_bash
+  local commands_dir scripts_dir docs_dir command_file script_file costs_file eval_file api_file mcp_file script_cmd docs_hint eval_hint api_hint allowed_bash
   commands_dir="${base}/commands"
   scripts_dir="${base}/scripts"
   docs_dir="${base}/docs"
@@ -479,6 +523,7 @@ install_to_base() {
   script_file="${scripts_dir}/domain_scout.py"
   costs_file="${docs_dir}/launch-costs.md"
   eval_file="${docs_dir}/naming-evaluation.md"
+  api_file="${docs_dir}/domain-apis.md"
   mcp_file="${docs_dir}/mcp-next-step.md"
 
   mkdir -p "$commands_dir" "$scripts_dir" "$docs_dir"
@@ -486,26 +531,30 @@ install_to_base() {
   backup_if_exists "$script_file"
   backup_if_exists "$costs_file"
   backup_if_exists "$eval_file"
+  backup_if_exists "$api_file"
   backup_if_exists "$mcp_file"
 
   write_domain_scout "$script_file"
   write_launch_costs "$costs_file"
   write_naming_evaluation "$eval_file"
+  write_domain_apis "$api_file"
   write_mcp_next_step "$mcp_file"
 
   if [ "$scope" = "global" ]; then
     script_cmd="$script_file"
     docs_hint="$costs_file"
     eval_hint="$eval_file"
+    api_hint="$api_file"
     allowed_bash="python3 ${script_file}"
   else
     script_cmd=".claude/scripts/domain_scout.py"
     docs_hint=".claude/docs/launch-costs.md"
     eval_hint=".claude/docs/naming-evaluation.md"
+    api_hint=".claude/docs/domain-apis.md"
     allowed_bash="python3 .claude/scripts/domain_scout.py"
   fi
 
-  write_command "$command_file" "$script_cmd" "$docs_hint" "$eval_hint" "$allowed_bash"
+  write_command "$command_file" "$script_cmd" "$docs_hint" "$eval_hint" "$api_hint" "$allowed_bash"
 
   say ""
   say "Installed Launch Name Scout ${VERSION}"
