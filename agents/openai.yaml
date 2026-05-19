@@ -1,0 +1,7 @@
+interface:
+  display_name: "Launch Name Scout"
+  short_description: "Name ideas, domains, and launch costs"
+  default_prompt: "Use $launch-name-scout to brainstorm names for this product idea, check domains, and summarize launch costs and risks."
+
+policy:
+  allow_implicit_invocation: true
