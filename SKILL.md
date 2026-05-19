@@ -11,7 +11,12 @@ Use this skill to turn a rough product idea into a practical launch-name shortli
 
 ## Workflow
 
-1. Extract the idea context: audience, category, tone, geography, language constraints, competitors, must-have words, forbidden words, and launch horizon. If context is sparse, make reasonable assumptions and label them.
+1. Extract the idea context: audience, category, tone, geography, language constraints, competitors, must-have words, forbidden words, and launch horizon. When the user asks to name "this project", "this app", "this repo", "the current project", or provides sparse context, inspect the current workspace first:
+   - read `README*`, `CLAUDE.md`, `AGENTS.md`, `package.json`, `pyproject.toml`, `Cargo.toml`, `composer.json`, `Gemfile`, `go.mod`, or similar manifest files
+   - inspect `docs/`, `app/`, `src/`, `pages/`, `components/`, `routes/`, and obvious product/spec files
+   - look for existing product names, user-facing copy, domain mentions, target users, competitors, and feature descriptions
+   - do not read secrets or private credential files
+   If context remains sparse, make reasonable assumptions and label them.
 2. Generate 20-40 name ideas across distinct naming routes:
    - descriptive
    - coined or abstract

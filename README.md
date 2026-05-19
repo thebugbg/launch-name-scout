@@ -80,6 +80,25 @@ This repo also includes a Codex-compatible skill at the repository root:
 
 Copy the repository folder into your Codex skills directory if you want to use it as a Codex skill.
 
+For global Codex use across all projects:
+
+```bash
+mkdir -p ~/.codex/skills
+cp -R /path/to/launch-name-scout ~/.codex/skills/
+```
+
+Then restart/open Codex and ask from inside any project:
+
+```text
+$launch-name-scout use this current project as context and propose names, domains, and launch cost risks
+```
+
+You can also invoke it naturally:
+
+```text
+Help me name this app and check domain options.
+```
+
 ## Future MCP Version
 
 The slash command is the right first version because most of the workflow is prompt orchestration plus lightweight local checks.
